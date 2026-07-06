@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#0a5c46">
-  <title>Lorna's Care — </title>
+  <title>Lorna's Care</title>
   <link rel="manifest" href="manifest.json">
   <style>
     /* ── Reset ── */
@@ -530,8 +530,8 @@
 
 <script>
 /* ── Config ── */
-const API_KEY      = 'AIzaSyDJFjtd6eBcvS1vix1Gq8ta5gv-5Y8Spy0';
-const SHEET_ID     = '1FK0IvQHukf4WdKI4noMcjCVHlPSlxgkTQVVBMUOWVcA';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzqGor3xEbVEO6wGq8o-9cCnvU6q_aG9A2rgwDFyrXS4Cab-m5OMAinK-e3JzNmcLTvHQ/exec';
+
 const CAREGIVER    = 'Chevy';
 
 const CHECKIN_SHEET  = '(Check-In form)';
@@ -718,29 +718,23 @@ function calcHours(start, end) {
 
 /* ── Sheets API ── */
 async function appendRow(sheetName, rowValues) {
-  const range  = encodeURIComponent(sheetName + '!A1');
-  const url    = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${range}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS&key=${API_KEY}`;
-
-  const res = await fetch(url, {
+  const res = await fetch(SCRIPT_URL, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ values: [rowValues] })
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify({ sheet: sheetName, row: rowValues })
   });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err?.error?.message || 'Could not save to sheet.');
-  }
-  return res.json();
+  const data = await res.json();
+  if (!data.success) throw new Error(data.error || 'Could not save to sheet.');
+  return data;
 }
 
 async function getSheetValues(sheetName, range) {
-  const r   = encodeURIComponent(sheetName + '!' + range);
-  const url = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${r}?key=${API_KEY}`;
+  const url = SCRIPT_URL + '?sheet=' + encodeURIComponent(sheetName) + '&range=' + encodeURIComponent(range);
   const res = await fetch(url);
   if (!res.ok) throw new Error('Could not read sheet.');
   const data = await res.json();
-  return data.values || [];
+  // Skip header row, return rest
+  return (data.values || []).slice(1);
 }
 
 /* ── Check-In ── */
