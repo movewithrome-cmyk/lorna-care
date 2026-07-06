@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#111827">
+  <title>Lorna – Command Center</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; width: 100%; overflow: hidden; }
+
+    :root {
+      --green:       #0a5c46;
+      --green-mid:   #0f6e56;
+      --green-light: #e0f2eb;
+      --green-text:  #084838;
+      --ink:         #111827;
+      --ink-2:       #374151;
+      --ink-3:       #6b7280;
+      --ink-4:       #9ca3af;
+      --border:      #e5e7eb;
+      --surface:     #f9fafb;
+      --white:       #ffffff;
+      --red:         #b91c1c;
+      --red-light:   #fee2e2;
+      --amber:       #b45309;
+      --amber-light: #fef3c7;
+      --blue:        #1d4ed8;
+      --blue-light:  #eff6ff;
+      --radius:      12px;
+      --radius-sm:   8px;
+      --font:        'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--ink);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    /* Header */
+    .app-header {
+      background: var(--ink);
+      color: white;
+      padding: 48px 18px 16px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+    .app-header .left .eyebrow { font-size: 11px; opacity: 0.5; text-transform: uppercase; letter-spacing: 0.06em; }
+    .app-header .left .title   { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+    .app-header .right         { font-size: 11px; opacity: 0.5; text-align: right; line-height: 1.5; }
+
+    /* Screens */
+    .screen {
+      flex: 1;
+      overflow-y: auto;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .screen.active { display: flex; }
+    .screen::-webkit-scrollbar { width: 0; }
+
+    /* Section label */
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-3);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 14px;
+    }
+    .card-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-3);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Stat grid */
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat-box {
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      border: 1px solid var(--border);
+    }
+    .stat-box .val { font-size: 18px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+    .stat-box .key { font-size: 11px; color: var(--ink-3); margin-top: 3px; }
+    .stat-box.green .val { color: var(--green-mid); }
+    .stat-box.amber .val { color: var(--amber); }
+    .stat-box.red   .val { color: var(--red); }
+    .stat-box.blue  .val { color: var(--blue); }
+
+    /* Alert rows */
+    .alert-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background: var(--red-light);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #7f1d1d;
+      line-height: 1.4;
+    }
+    .alert-item .alert-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+    .alert-item.amber { background: var(--amber-light); color: #78350f; }
+    .alert-item.amber .alert-dot { background: var(--amber); }
+
+    /* Shift rows */
+    .shift-item {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .shift-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .shift-item .shift-date { font-size: 13px; font-weight: 600; color: var(--ink); min-width: 60px; }
+    .shift-item .shift-meta { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+    .shift-item .shift-right { margin-left: auto; text-align: right; }
+    .shift-item .shift-hrs { font-size: 15px; font-weight: 700; color: var(--green-mid); }
+    .shift-item .shift-pay { font-size: 11px; color: var(--ink-3); }
+    .edit-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      color: var(--ink-3);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      flex-shrink: 0;
+    }
+    .edit-btn:active { background: var(--surface); }
+
+    /* Checklist rows */
+    .check-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .check-item:last-child { border-bottom: none; }
+    .check-item .check-label { color: var(--ink-2); }
+    .check-item .check-val { font-weight: 600; font-size: 12px; }
+    .check-item .check-val.good { color: var(--green-mid); }
+    .check-item .check-val.bad  { color: var(--red); }
+    .check-item .check-val.warn { color: var(--amber); }
+
+    /* Pay summary */
+    .pay-hero {
+      background: var(--ink);
+      border-radius: var(--radius);
+      padding: 18px;
+      color: white;
+      text-align: center;
+    }
+    .pay-hero .pay-amt { font-size: 36px; font-weight: 800; letter-spacing: -1px; }
+    .pay-hero .pay-lbl { font-size: 12px; opacity: 0.5; margin-top: 4px; }
+
+    /* Week selector */
+    .week-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .week-tabs::-webkit-scrollbar { height: 0; }
+    .week-tab {
+      flex-shrink: 0;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 12px;
+      color: var(--ink-3);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .week-tab.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: white;
+      font-weight: 600;
+    }
+
+    /* Edit modal */
+    #modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+    }
+    #modal-overlay.show { display: flex; }
+    #modal {
+      background: var(--white);
+      border-radius: 20px 20px 0 0;
+      width: 100%;
+      max-width: 430px;
+      margin: 0 auto;
+      padding: 20px;
+      max-height: 85dvh;
+      overflow-y: auto;
+    }
+    #modal h3 { font-size: 16px; font-weight: 700; margin-bottom: 16px; color: var(--ink); }
+    .field-group { margin-bottom: 14px; }
+    .field-label { font-size: 12px; font-weight: 500; color: var(--ink-2); margin-bottom: 5px; }
+    input[type="text"], input[type="date"], input[type="time"], textarea, select {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--white);
+      outline: none;
+      -webkit-appearance: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--green-mid); }
+    textarea { resize: none; }
+    .modal-row { display: flex; gap: 8px; }
+    .modal-row > * { flex: 1; }
+
+    /* Chip toggles in modal */
+    .chip-grid-modal { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .chip-modal {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--ink-2);
+      cursor: pointer;
+      display: flex; align-items: center; gap: 6px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .chip-modal.on { border-color: var(--green-mid); background: var(--green-light); color: var(--green-text); }
+    .chip-modal .cbox {
+      width: 16px; height: 16px; border-radius: 4px;
+      border: 1.5px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; flex-shrink: 0;
+    }
+    .chip-modal.on .cbox { background: var(--green-mid); border-color: var(--green-mid); color: white; }
+
+    /* Buttons */
+    .btn {
+      width: 100%; padding: 14px; border-radius: var(--radius);
+      border: none; font-size: 15px; font-weight: 600;
+      cursor: pointer; -webkit-tap-highlight-color: transparent;
+      transition: opacity 0.15s;
+    }
+    .btn:active { opacity: 0.8; }
+    .btn-primary { background: var(--green); color: white; }
+    .btn-ghost   { background: var(--surface); color: var(--ink-2); border: 1px solid var(--border); }
+    .btn-danger  { background: var(--red-light); color: var(--red); border: 1px solid #fca5a5; }
+    .btn:disabled { opacity: 0.4; pointer-events: none; }
+
+    /* Bottom nav */
+    .bottom-nav { display: flex; background: var(--white); border-top: 1px solid var(--border); flex-shrink: 0; }
+    .nav-btn {
+      flex: 1; padding: 10px 4px 14px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      border: none; background: none; cursor: pointer;
+      font-size: 10px; font-weight: 500; color: var(--ink-4);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nav-btn .nav-icon { font-size: 20px; }
+    .nav-btn.active { color: var(--green); }
+
+    /* Loader */
+    #loader {
+      position: fixed; inset: 0;
+      background: rgba(17,24,39,0.7);
+      display: none; align-items: center; justify-content: center;
+      flex-direction: column; gap: 10px; z-index: 200;
+    }
+    #loader.show { display: flex; }
+    #loader .spinner {
+      width: 32px; height: 32px;
+      border: 3px solid rgba(255,255,255,0.2);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    #loader p { color: white; font-size: 13px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 80px; left: 50%;
+      transform: translateX(-50%) translateY(60px);
+      background: var(--ink); color: white;
+      padding: 10px 18px; border-radius: 30px;
+      font-size: 13px; font-weight: 500;
+      z-index: 300; transition: transform 0.25s;
+      white-space: nowrap; pointer-events: none;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    .empty { text-align: center; color: var(--ink-4); padding: 28px 0; font-size: 13px; }
+    .mood-bar { font-size: 22px; letter-spacing: 4px; }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HEADER -->
+  <div class="app-header">
+    <div class="left">
+      <div class="eyebrow">Command Center</div>
+      <div class="title">Lorna's Care 🌿</div>
+    </div>
+    <div class="right" id="header-info">Loading…</div>
+  </div>
+
+  <!-- SCREEN: TODAY -->
+  <div class="screen active" id="screen-today">
+
+    <div class="section-label">Right now</div>
+
+    <div class="stat-grid" id="today-stats">
+      <div class="stat-box"><div class="val" id="stat-status">—</div><div class="key">Chevy's status</div></div>
+      <div class="stat-box"><div class="val" id="stat-duration">—</div><div class="key">Shift duration</div></div>
+      <div class="stat-box"><div class="val" id="stat-mood">—</div><div class="key">Lorna's mood</div></div>
+      <div class="stat-box"><div class="val" id="stat-flags">—</div><div class="key">Start-of-shift flags</div></div>
+    </div>
+
+    <div class="section-label">Alerts</div>
+    <div id="alerts-list"><div class="empty">Loading alerts…</div></div>
+
+    <div class="section-label">Today's shift notes</div>
+    <div class="card" id="today-notes">
+      <div class="empty">No notes yet today.</div>
+    </div>
+
+    <div style="height:8px"></div>
+  </div>
+
+  <!-- SCREEN: SHIFTS -->
+  <div class="screen" id="screen-shifts">
+
+    <div class="week-tabs" id="week-tabs"></div>
+
+    <div class="pay-hero">
+      <div class="pay-amt" id="week-pay">$—</div>
+      <div class="pay-lbl" id="week-pay-lbl">Select a week above</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Shifts this week</div>
+      <div id="shifts-list"><div class="empty">Select a week above</div></div>
+    </div>
+
+    <div style="height:8px"></div>
+  </div>
+
+  <!-- SCREEN: CARE LOG -->
+  <div class="screen" id="screen-care">
+
+    <div class="week-tabs" id="care-week-tabs"></div>
+
+    <div class="card">
+      <div class="card-title">Checklist completion</div>
+      <div id="checklist-summary"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Mood this week</div>
+      <div id="mood-summary"><div class="empty">—</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Concerns logged</div>
+      <div id="concerns-list"><div class="empty">None this week 👍</div></div>
+    </div>
+
+    <div style="height:8px"></div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" id="nav-today"  onclick="showScreen('today')">
+      <span class="nav-icon">🏠</span>Today
+    </button>
+    <button class="nav-btn" id="nav-shifts" onclick="showScreen('shifts')">
+      <span class="nav-icon">📅</span>Shifts
+    </button>
+    <button class="nav-btn" id="nav-care"   onclick="showScreen('care')">
+      <span class="nav-icon">📋</span>Care Log
+    </button>
+  </div>
+
+</div>
+
+<!-- EDIT MODAL -->
+<div id="modal-overlay">
+  <div id="modal">
+    <h3 id="modal-title">Edit Shift</h3>
+
+    <div class="field-group">
+      <div class="field-label">Date</div>
+      <input type="date" id="edit-date">
+    </div>
+
+    <div class="modal-row">
+      <div class="field-group">
+        <div class="field-label">Start Time</div>
+        <input type="time" id="edit-start">
+      </div>
+      <div class="field-group">
+        <div class="field-label">End Time</div>
+        <input type="time" id="edit-end">
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div class="field-label">Lorna's mood (start)</div>
+      <select id="edit-mood-start">
+        <option>😔 Poor</option>
+        <option selected>🙂 Good</option>
+        <option>😊 Excellent</option>
+        <option>😴 Tired</option>
+      </select>
+    </div>
+
+    <div class="field-group">
+      <div class="field-label">Lorna's mood (end)</div>
+      <select id="edit-mood-end">
+        <option>😔 Low</option>
+        <option selected>🙂 Good</option>
+        <option>😊 Great</option>
+        <option>😴 Tired</option>
+      </select>
+    </div>
+
+    <div class="field-group">
+      <div class="field-label">Tasks completed</div>
+      <div class="chip-grid-modal" id="edit-checklist">
+        <div class="chip-modal" data-val="Shower / Bath"    onclick="toggleModalChip(this)"><div class="cbox"></div>Shower / Bath</div>
+        <div class="chip-modal" data-val="Sheet Change"     onclick="toggleModalChip(this)"><div class="cbox"></div>Sheet Change</div>
+        <div class="chip-modal" data-val="Outdoor Activity" onclick="toggleModalChip(this)"><div class="cbox"></div>Outdoor Activity</div>
+        <div class="chip-modal" data-val="Medications"      onclick="toggleModalChip(this)"><div class="cbox"></div>Medications</div>
+        <div class="chip-modal" data-val="Meal Prep"        onclick="toggleModalChip(this)"><div class="cbox"></div>Meal Prep</div>
+        <div class="chip-modal" data-val="Exercise Help"    onclick="toggleModalChip(this)"><div class="cbox"></div>Exercise Help</div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div class="field-label">Meals prepared</div>
+      <input type="text" id="edit-meals" placeholder="e.g. Curry goat, rice">
+    </div>
+
+    <div class="field-group">
+      <div class="field-label">Issues / Concerns</div>
+      <textarea id="edit-concerns" rows="2" placeholder="Any health concerns…"></textarea>
+    </div>
+
+    <div class="field-group">
+      <div class="field-label">Supplies needed</div>
+      <input type="text" id="edit-supplies" placeholder="e.g. Pine-Sol, bananas…">
+    </div>
+
+    <div class="field-group">
+      <div class="field-label">Arrival notes</div>
+      <textarea id="edit-arrival" rows="2" placeholder="Notes from start of shift…"></textarea>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" style="flex:2" id="modal-save-btn" onclick="saveEdit()">Save Changes</button>
+    </div>
+    <div style="height:8px"></div>
+  </div>
+</div>
+
+<!-- LOADER + TOAST -->
+<div id="loader"><div class="spinner"></div><p id="loader-msg">Loading…</p></div>
+<div id="toast"></div>
+
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzqGor3xEbVEO6wGq8o-9cCnvU6q_aG9A2rgwDFyrXS4Cab-m5OMAinK-e3JzNmcLTvHQ/exec';
+const SHIFTLOG   = 'SHIFT_LOG';
+const HOURLY     = 23;
+
+// SHIFT_LOG column indices (0-based)
+const COL = {
+  date:       0,  caregiver:   1,  startTime:  2,  endTime:    3,
+  hours:      4,  lunch:       5,  shower:     6,  sheets:     7,
+  activity:   8,  medications: 9,  moodStart: 10,  moodEnd:   11,
+  arrivalNotes:12, concerns:  13,  supplies:  14,  familyNotes:15,
+  summary:   16,  ciTs:       17,  coTs:      18
+};
+
+let allShifts    = [];
+let weekList     = [];
+let selectedWeek = '';
+let editRowIndex = -1;
+
+/* ── Init ── */
+document.addEventListener('DOMContentLoaded', () => {
+  updateHeader();
+  setInterval(updateHeader, 60000);
+  loadAllData();
+});
+
+function updateHeader() {
+  const now = new Date();
+  document.getElementById('header-info').innerHTML =
+    now.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' }) +
+    '<br>' + now.toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' });
+}
+
+/* ── Navigation ── */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('nav-' + id).classList.add('active');
+}
+
+/* ── Data loading ── */
+async function loadAllData() {
+  showLoader('Loading shifts…');
+  try {
+    const rows = await fetchSheet(SHIFTLOG, 'A2:S400');
+    allShifts  = rows.filter(r => r[COL.caregiver] &&
+      r[COL.caregiver].toString().trim().toLowerCase() === 'chevy' && r[COL.date]);
+
+    weekList = [...new Set(allShifts.map(r => getWeekStart(r[COL.date])))].sort().reverse();
+    selectedWeek = weekList[0] || '';
+
+    renderToday();
+    renderWeekTabs();
+    renderShifts(selectedWeek);
+    renderCareWeekTabs();
+    renderCareLog(selectedWeek);
+    renderAlerts();
+
+    hideLoader();
+  } catch(err) {
+    hideLoader();
+    toast('⚠️ Could not load data — check connection');
+  }
+}
+
+/* ── TODAY screen ── */
+function renderToday() {
+  const today     = todayStr();
+  const todayShift = allShifts.find(r => normDate(r[COL.date]) === today);
+
+  // Status
+  const statusEl = document.getElementById('stat-status');
+  const durEl    = document.getElementById('stat-duration');
+  const moodEl   = document.getElementById('stat-mood');
+  const flagsEl  = document.getElementById('stat-flags');
+
+  if (todayShift) {
+    const hasEnd = todayShift[COL.endTime] && String(todayShift[COL.endTime]).trim();
+    statusEl.textContent = hasEnd ? '✅ Done' : '🟢 In';
+    statusEl.parentElement.className = 'stat-box ' + (hasEnd ? 'green' : 'green');
+
+    if (!hasEnd && todayShift[COL.startTime]) {
+      const start = parseTime(today, todayShift[COL.startTime]);
+      if (start) {
+        const diff = Date.now() - start.getTime();
+        const h    = Math.floor(diff / 3600000);
+        const m    = Math.floor((diff % 3600000) / 60000);
+        durEl.textContent = h + 'h ' + String(m).padStart(2,'0') + 'm';
+      }
+    } else {
+      durEl.textContent = todayShift[COL.hours] ? parseFloat(todayShift[COL.hours]).toFixed(1) + 'h' : '—';
+    }
+
+    moodEl.textContent  = todayShift[COL.moodStart] || '—';
+    const notes         = todayShift[COL.arrivalNotes] || '';
+    const flagMatch     = notes.match(/Flags:\s*(.+)/);
+    flagsEl.textContent = flagMatch ? flagMatch[1].split(',').length + ' flag(s)' : 'None';
+    flagsEl.parentElement.className = 'stat-box ' + (flagMatch ? 'amber' : 'green');
+
+    // Notes card
+    const notesCard = document.getElementById('today-notes');
+    const parts = [];
+    if (todayShift[COL.arrivalNotes]) parts.push('<b>Arrival:</b> ' + esc(todayShift[COL.arrivalNotes]));
+    if (todayShift[COL.concerns])     parts.push('<b>Concerns:</b> ' + esc(todayShift[COL.concerns]));
+    if (todayShift[COL.summary])      parts.push('<b>Summary:</b> ' + esc(todayShift[COL.summary]));
+    notesCard.innerHTML = parts.length
+      ? parts.map(p => `<div style="font-size:13px;color:var(--ink-2);margin-bottom:6px;line-height:1.5">${p}</div>`).join('')
+      : '<div class="empty">No notes yet today.</div>';
+
+  } else {
+    statusEl.textContent = '⭕ Not in';
+    durEl.textContent    = '—';
+    moodEl.textContent   = '—';
+    flagsEl.textContent  = '—';
+    document.getElementById('today-notes').innerHTML = '<div class="empty">No shift logged today.</div>';
+  }
+}
+
+/* ── ALERTS ── */
+function renderAlerts() {
+  const list = document.getElementById('alerts-list');
+
+  // Pull concerns + flags from last 7 days
+  const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 7);
+  const recent = allShifts.filter(r => {
+    const d = new Date(normDate(r[COL.date]));
+    return d >= cutoff;
+  });
+
+  const alerts = [];
+  recent.forEach(r => {
+    if (r[COL.concerns] && String(r[COL.concerns]).trim()) {
+      alerts.push({ type: 'red', date: normDate(r[COL.date]), msg: String(r[COL.concerns]).trim() });
+    }
+    const notes = String(r[COL.arrivalNotes] || '');
+    const flagMatch = notes.match(/Flags:\s*(.+)/);
+    if (flagMatch) {
+      alerts.push({ type: 'amber', date: normDate(r[COL.date]), msg: 'Flags: ' + flagMatch[1] });
+    }
+  });
+
+  if (!alerts.length) {
+    list.innerHTML = '<div class="empty">No alerts in the last 7 days 👍</div>';
+    return;
+  }
+
+  list.innerHTML = alerts.slice(0, 6).map(a =>
+    `<div class="alert-item ${a.type}" style="margin-bottom:6px">
+      <div class="alert-dot"></div>
+      <div><b>${a.date}</b> — ${esc(a.msg)}</div>
+    </div>`
+  ).join('');
+}
+
+/* ── SHIFTS screen ── */
+function renderWeekTabs() {
+  const tabs = document.getElementById('week-tabs');
+  tabs.innerHTML = weekList.map(w =>
+    `<div class="week-tab ${w === selectedWeek ? 'active' : ''}"
+          onclick="selectWeek('${w}')">${w}</div>`
+  ).join('');
+}
+
+function selectWeek(w) {
+  selectedWeek = w;
+  renderWeekTabs();
+  renderShifts(w);
+}
+
+function renderShifts(week) {
+  const weekShifts = allShifts.filter(r => getWeekStart(r[COL.date]) === week);
+  const totalHours = weekShifts.reduce((s, r) => s + (parseFloat(r[COL.hours]) || 0), 0);
+  const totalPay   = Math.round(totalHours * HOURLY * 100) / 100;
+
+  document.getElementById('week-pay').textContent     = '$' + totalPay.toFixed(2);
+  document.getElementById('week-pay-lbl').textContent = 'Week of ' + week + ' · Chevy · ' +
+    weekShifts.length + ' shift' + (weekShifts.length !== 1 ? 's' : '');
+
+  const list = document.getElementById('shifts-list');
+  if (!weekShifts.length) {
+    list.innerHTML = '<div class="empty">No shifts this week.</div>';
+    return;
+  }
+
+  list.innerHTML = weekShifts.map((r, i) => {
+    const rowIdx = allShifts.indexOf(r);
+    const hrs    = parseFloat(r[COL.hours]) || 0;
+    const pay    = (hrs * HOURLY).toFixed(2);
+    const hasEnd = r[COL.endTime] && String(r[COL.endTime]).trim();
+    return `
+      <div class="shift-item">
+        <div>
+          <div class="shift-date">${normDate(r[COL.date])}</div>
+          <div class="shift-meta">${r[COL.startTime] || '—'} → ${r[COL.endTime] || '—'}</div>
+        </div>
+        <div class="shift-right">
+          <div class="shift-hrs">${hrs.toFixed(1)}h</div>
+          <div class="shift-pay">$${pay}</div>
+        </div>
+        <button class="edit-btn" onclick="openEdit(${rowIdx})">Edit</button>
+      </div>`;
+  }).join('');
+}
+
+/* ── CARE LOG screen ── */
+function renderCareWeekTabs() {
+  const tabs = document.getElementById('care-week-tabs');
+  tabs.innerHTML = weekList.map(w =>
+    `<div class="week-tab ${w === selectedWeek ? 'active' : ''}"
+          onclick="selectCareWeek('${w}')">${w}</div>`
+  ).join('');
+}
+
+function selectCareWeek(w) {
+  selectedWeek = w;
+  renderCareWeekTabs();
+  renderCareLog(w);
+  // sync shifts tab too
+  renderWeekTabs();
+  renderShifts(w);
+}
+
+function renderCareLog(week) {
+  const weekShifts = allShifts.filter(r => getWeekStart(r[COL.date]) === week);
+  const n = weekShifts.length || 1;
+
+  const counts = {
+    'Shower':      weekShifts.filter(r => String(r[COL.shower]   ||'').toLowerCase().includes('yes') || String(r[COL.summary]||'').toLowerCase().includes('shower')).length,
+    'Sheet Change':weekShifts.filter(r => String(r[COL.sheets]   ||'').toLowerCase().includes('yes') || String(r[COL.summary]||'').toLowerCase().includes('sheet')).length,
+    'Medications': weekShifts.filter(r => String(r[COL.medications]||'').trim() !== '').length,
+    'Meal Prep':   weekShifts.filter(r => String(r[COL.lunch]    ||'').toLowerCase().includes('yes') || String(r[COL.summary]||'').trim() !== '').length,
+    'Activity':    weekShifts.filter(r => String(r[COL.activity] ||'').toLowerCase().includes('yes') || String(r[COL.summary]||'').toLowerCase().includes('activity')).length,
+    'Exercise':    weekShifts.filter(r => String(r[COL.summary]  ||'').toLowerCase().includes('exercise')).length,
+  };
+
+  const checkEl = document.getElementById('checklist-summary');
+  checkEl.innerHTML = Object.entries(counts).map(([k, v]) => {
+    const cls = v === 0 ? 'bad' : v >= n * 0.75 ? 'good' : 'warn';
+    return `<div class="check-item">
+      <span class="check-label">${k}</span>
+      <span class="check-val ${cls}">${v === 0 ? '✗ 0x' : '✓ ' + v + 'x'}</span>
+    </div>`;
+  }).join('');
+
+  // Mood
+  const moods = weekShifts.map(r => r[COL.moodStart]).filter(Boolean);
+  document.getElementById('mood-summary').innerHTML = moods.length
+    ? `<div class="mood-bar">${moods.join(' ')}</div>
+       <div style="font-size:12px;color:var(--ink-3);margin-top:8px">${moods.length} check-in${moods.length!==1?'s':''} this week</div>`
+    : '<div class="empty">No mood data.</div>';
+
+  // Concerns
+  const concerns = weekShifts.filter(r => String(r[COL.concerns]||'').trim());
+  const cEl = document.getElementById('concerns-list');
+  cEl.innerHTML = concerns.length
+    ? concerns.map(r =>
+        `<div style="font-size:13px;color:var(--ink-2);padding:7px 0;border-bottom:1px solid var(--border);line-height:1.4">
+          <b>${normDate(r[COL.date])}</b> — ${esc(r[COL.concerns])}
+        </div>`).join('')
+    : '<div class="empty">None this week 👍</div>';
+}
+
+/* ── EDIT modal ── */
+function openEdit(rowIdx) {
+  editRowIndex = rowIdx;
+  const r = allShifts[rowIdx];
+  if (!r) return;
+
+  document.getElementById('modal-title').textContent = 'Edit Shift — ' + normDate(r[COL.date]);
+
+  // Date
+  const d = new Date(normDate(r[COL.date]));
+  document.getElementById('edit-date').value = isNaN(d) ? '' :
+    d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+
+  // Times
+  document.getElementById('edit-start').value    = to24(r[COL.startTime]);
+  document.getElementById('edit-end').value      = to24(r[COL.endTime]);
+  document.getElementById('edit-mood-start').value = r[COL.moodStart] || '🙂 Good';
+  document.getElementById('edit-mood-end').value   = r[COL.moodEnd]   || '🙂 Good';
+  document.getElementById('edit-meals').value      = r[COL.summary] ? r[COL.summary].split(' | ')[0] : '';
+  document.getElementById('edit-concerns').value   = r[COL.concerns]  || '';
+  document.getElementById('edit-supplies').value   = r[COL.supplies]  || '';
+  document.getElementById('edit-arrival').value    = r[COL.arrivalNotes] || '';
+
+  // Checklist chips
+  const summary = String(r[COL.summary] || '').toLowerCase();
+  document.querySelectorAll('#edit-checklist .chip-modal').forEach(c => {
+    const val = c.dataset.val.toLowerCase();
+    const on  = summary.includes(val) ||
+      (val === 'shower / bath'    && String(r[COL.shower]||'').toLowerCase().includes('yes')) ||
+      (val === 'sheet change'     && String(r[COL.sheets]||'').toLowerCase().includes('yes')) ||
+      (val === 'outdoor activity' && String(r[COL.activity]||'').toLowerCase().includes('yes')) ||
+      (val === 'medications'      && String(r[COL.medications]||'').trim() !== '') ||
+      (val === 'meal prep'        && String(r[COL.lunch]||'').toLowerCase().includes('yes'));
+    c.classList.toggle('on', on);
+    c.querySelector('.cbox').textContent = on ? '✓' : '';
+  });
+
+  document.getElementById('modal-overlay').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('show');
+  editRowIndex = -1;
+}
+
+function toggleModalChip(el) {
+  el.classList.toggle('on');
+  el.querySelector('.cbox').textContent = el.classList.contains('on') ? '✓' : '';
+}
+
+async function saveEdit() {
+  if (editRowIndex < 0) return;
+
+  showLoader('Saving changes…');
+
+  const r          = [...allShifts[editRowIndex]];
+  const dateVal    = document.getElementById('edit-date').value;
+  const startVal   = document.getElementById('edit-start').value;
+  const endVal     = document.getElementById('edit-end').value;
+  const moodStart  = document.getElementById('edit-mood-start').value;
+  const moodEnd    = document.getElementById('edit-mood-end').value;
+  const meals      = document.getElementById('edit-meals').value.trim();
+  const concerns   = document.getElementById('edit-concerns').value.trim();
+  const supplies   = document.getElementById('edit-supplies').value.trim();
+  const arrival    = document.getElementById('edit-arrival').value.trim();
+
+  const checklist = [...document.querySelectorAll('#edit-checklist .chip-modal.on')]
+    .map(c => c.dataset.val);
+
+  // Build updated row
+  if (dateVal)   r[COL.date]      = formatDisplayDate(dateVal);
+  if (startVal)  r[COL.startTime] = to12(startVal);
+  if (endVal)    r[COL.endTime]   = to12(endVal);
+  r[COL.moodStart]    = moodStart;
+  r[COL.moodEnd]      = moodEnd;
+  r[COL.concerns]     = concerns;
+  r[COL.supplies]     = supplies;
+  r[COL.arrivalNotes] = arrival;
+  r[COL.shower]       = checklist.includes('Shower / Bath')    ? 'Yes' : '';
+  r[COL.sheets]       = checklist.includes('Sheet Change')     ? 'Yes' : '';
+  r[COL.activity]     = checklist.includes('Outdoor Activity') ? 'Yes' : '';
+  r[COL.medications]  = checklist.includes('Medications')      ? 'Yes' : '';
+  r[COL.lunch]        = checklist.includes('Meal Prep')        ? 'Yes' : '';
+
+  // Recalc hours
+  if (r[COL.startTime] && r[COL.endTime]) {
+    const start = parseTime(r[COL.date], r[COL.startTime]);
+    const end   = parseTime(r[COL.date], r[COL.endTime]);
+    if (start && end) {
+      let diff = (end - start) / 3600000;
+      if (diff < 0) diff += 24;
+      r[COL.hours] = Math.round(diff * 100) / 100;
+    }
+  }
+
+  // Summary
+  const summaryParts = [meals, checklist.join(', ')].filter(Boolean);
+  if (summaryParts.length) r[COL.summary] = summaryParts.join(' | ');
+
+  try {
+    await updateRow(r);
+    allShifts[editRowIndex] = r;
+    closeModal();
+    hideLoader();
+    toast('✅ Shift updated');
+    renderToday();
+    renderShifts(selectedWeek);
+    renderCareLog(selectedWeek);
+    renderAlerts();
+  } catch(err) {
+    hideLoader();
+    toast('⚠️ Could not save — ' + err.message);
+  }
+}
+
+/* ── Sheets API via Apps Script ── */
+async function fetchSheet(sheetName, range) {
+  const url = SCRIPT_URL + '?sheet=' + encodeURIComponent(sheetName) + '&range=' + encodeURIComponent(range);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('Could not read sheet.');
+  const data = await res.json();
+  return (data.values || []).slice(1); // skip header
+}
+
+async function updateRow(rowData) {
+  const res = await fetch(SCRIPT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify({ action: 'update', sheet: SHIFTLOG, row: rowData })
+  });
+  const data = await res.json();
+  if (!data.success) throw new Error(data.error || 'Update failed.');
+  return data;
+}
+
+/* ── Utilities ── */
+function todayStr() {
+  const d = new Date();
+  return (d.getMonth()+1) + '/' + d.getDate() + '/' + d.getFullYear();
+}
+
+function normDate(v) {
+  if (!v) return '';
+  if (v instanceof Date) {
+    return (v.getMonth()+1) + '/' + v.getDate() + '/' + v.getFullYear();
+  }
+  const s = String(v).trim();
+  const d = new Date(s);
+  if (!isNaN(d)) return (d.getMonth()+1) + '/' + d.getDate() + '/' + d.getFullYear();
+  return s;
+}
+
+function getWeekStart(dateVal) {
+  const d = new Date(normDate(dateVal));
+  if (isNaN(d)) return '';
+  const day = (d.getDay() + 1) % 7;
+  d.setDate(d.getDate() - day);
+  return (d.getMonth()+1) + '/' + d.getDate() + '/' + d.getFullYear();
+}
+
+function parseTime(dateStr, timeStr) {
+  const s = String(timeStr || '').trim().toUpperCase();
+  const m = s.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/);
+  if (!m) return null;
+  let h = parseInt(m[1]); const min = parseInt(m[2]);
+  if (m[3] === 'PM' && h !== 12) h += 12;
+  if (m[3] === 'AM' && h === 12) h = 0;
+  const d = new Date(normDate(dateStr));
+  if (isNaN(d)) return null;
+  d.setHours(h, min, 0, 0);
+  return d;
+}
+
+function to24(timeStr) {
+  if (!timeStr) return '';
+  const s = String(timeStr).trim().toUpperCase();
+  const m = s.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/);
+  if (!m) return '';
+  let h = parseInt(m[1]); const min = m[2];
+  if (m[3] === 'PM' && h !== 12) h += 12;
+  if (m[3] === 'AM' && h === 12) h = 0;
+  return String(h).padStart(2,'0') + ':' + min;
+}
+
+function to12(t24) {
+  if (!t24) return '';
+  const [h, m] = t24.split(':').map(Number);
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const h12  = h % 12 || 12;
+  return h12 + ':' + String(m).padStart(2,'0') + ' ' + ampm;
+}
+
+function formatDisplayDate(isoDate) {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  return m + '/' + d + '/' + y;
+}
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function showLoader(msg) {
+  document.getElementById('loader-msg').textContent = msg || 'Loading…';
+  document.getElementById('loader').classList.add('show');
+}
+function hideLoader() { document.getElementById('loader').classList.remove('show'); }
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// Close modal on overlay tap
+document.getElementById('modal-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+});
+</script>
+</body>
+</html>
