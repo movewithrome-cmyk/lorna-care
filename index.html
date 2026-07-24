@@ -11,142 +11,94 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; width: 100%; overflow: hidden; }
-
     :root {
-      --green:       #0a5c46;
-      --green-mid:   #0f6e56;
-      --green-light: #e0f2eb;
-      --green-text:  #084838;
-      --blue:        #1a6fbc;
-      --amber:       #b45309;
-      --amber-light: #fef3c7;
-      --red:         #b91c1c;
-      --red-light:   #fee2e2;
-      --ink:         #111827;
-      --ink-2:       #374151;
-      --ink-3:       #6b7280;
-      --ink-4:       #9ca3af;
-      --border:      #e5e7eb;
-      --surface:     #f9fafb;
-      --white:       #ffffff;
-      --radius:      14px;
-      --radius-sm:   8px;
-      --font:        'Segoe UI', system-ui, -apple-system, sans-serif;
+      --green:#0a5c46; --green-mid:#0f6e56; --green-light:#e0f2eb; --green-text:#084838;
+      --amber:#b45309; --amber-light:#fef3c7; --red:#b91c1c; --red-light:#fee2e2;
+      --ink:#111827; --ink-2:#374151; --ink-3:#6b7280; --ink-4:#9ca3af;
+      --border:#e5e7eb; --surface:#f9fafb; --white:#ffffff;
+      --radius:14px; --radius-sm:8px; --font:'Segoe UI',system-ui,-apple-system,sans-serif;
     }
-
-    body { font-family: var(--font); background: var(--green); display: flex; flex-direction: column; align-items: center; }
-
-    #app { width: 100%; max-width: 430px; height: 100dvh; display: flex; flex-direction: column; background: var(--surface); overflow: hidden; }
-
-    /* Header */
-    .app-header { background: var(--green); color: white; padding: 48px 20px 16px; flex-shrink: 0; }
-    .app-header .greeting { font-size: 12px; opacity: 0.7; }
-    .app-header .title    { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
-    .app-header .subtitle { font-size: 12px; opacity: 0.55; margin-top: 2px; }
-
-    /* Screens */
-    .screen { flex: 1; overflow-y: auto; padding: 16px; display: none; flex-direction: column; gap: 12px; -webkit-overflow-scrolling: touch; }
-    .screen.active { display: flex; }
-    .screen::-webkit-scrollbar { width: 0; }
-
-    /* Cards */
-    .card { background: var(--white); border-radius: var(--radius); border: 1px solid var(--border); padding: 14px; }
-    .card-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); margin-bottom: 10px; }
-
-    /* Status */
-    .status-badge { display: flex; align-items: center; gap: 10px; border-radius: var(--radius); padding: 14px 16px; font-size: 14px; font-weight: 500; }
-    .status-badge.idle   { background: var(--amber-light); color: var(--amber); border: 1px solid #fcd34d; }
-    .status-badge.active { background: var(--green-light); color: var(--green-text); border: 1px solid #6ee7b7; }
-    .status-badge .dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
-    .status-badge.active .dot { animation: pulse 1.4s infinite; }
+    body { font-family:var(--font); background:var(--green); display:flex; flex-direction:column; align-items:center; }
+    #app { width:100%; max-width:430px; height:100dvh; display:flex; flex-direction:column; background:var(--surface); overflow:hidden; }
+    .app-header { background:var(--green); color:white; padding:48px 20px 16px; flex-shrink:0; }
+    .app-header .greeting { font-size:12px; opacity:0.7; }
+    .app-header .title    { font-size:22px; font-weight:700; letter-spacing:-0.3px; }
+    .app-header .subtitle { font-size:12px; opacity:0.55; margin-top:2px; }
+    .screen { flex:1; overflow-y:auto; padding:16px; display:none; flex-direction:column; gap:12px; -webkit-overflow-scrolling:touch; }
+    .screen.active { display:flex; }
+    .screen::-webkit-scrollbar { width:0; }
+    .card { background:var(--white); border-radius:var(--radius); border:1px solid var(--border); padding:14px; }
+    .card-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-3); margin-bottom:10px; }
+    .status-badge { display:flex; align-items:center; gap:10px; border-radius:var(--radius); padding:14px 16px; font-size:14px; font-weight:500; }
+    .status-badge.idle   { background:var(--amber-light); color:var(--amber); border:1px solid #fcd34d; }
+    .status-badge.active { background:var(--green-light); color:var(--green-text); border:1px solid #6ee7b7; }
+    .status-badge .dot { width:10px; height:10px; border-radius:50%; background:currentColor; flex-shrink:0; }
+    .status-badge.active .dot { animation:pulse 1.4s infinite; }
     @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.3} }
-    .status-badge .timer-text { margin-left: auto; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
-
-    /* Day tasks */
-    .day-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-    .day-header .day-name { font-size: 14px; font-weight: 700; color: var(--ink); }
-    .day-header .progress { font-size: 12px; color: var(--ink-3); }
-    .progress-bar { height: 4px; background: var(--border); border-radius: 4px; margin-bottom: 12px; overflow: hidden; }
-    .progress-fill { height: 100%; background: var(--green-mid); border-radius: 4px; transition: width 0.3s; }
-
-    .task-item { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-    .task-item:last-child { border-bottom: none; padding-bottom: 0; }
-    .task-check { width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid var(--border); background: var(--surface); display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; transition: all 0.15s; }
-    .task-item.done .task-check { background: var(--green-mid); border-color: var(--green-mid); color: white; }
-    .task-text { font-size: 13px; color: var(--ink-2); flex: 1; line-height: 1.4; }
-    .task-item.done .task-text { text-decoration: line-through; color: var(--ink-4); }
-    .task-tag { font-size: 10px; padding: 2px 6px; border-radius: 10px; flex-shrink: 0; }
-    .tag-daily  { background: #dcfce7; color: #166534; }
-    .tag-today  { background: #dbeafe; color: #1e40af; }
-    .tag-med    { background: #ede9fe; color: #5b21b6; }
-
-    /* Buttons */
-    .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 15px; border-radius: var(--radius); border: none; font-size: 16px; font-weight: 600; cursor: pointer; transition: opacity 0.15s, transform 0.1s; -webkit-tap-highlight-color: transparent; }
-    .btn:active { opacity: 0.85; transform: scale(0.98); }
-    .btn-primary { background: var(--green); color: white; }
-    .btn-danger  { background: var(--red); color: white; }
-    .btn-ghost   { background: var(--white); color: var(--ink-2); border: 1px solid var(--border); }
-    .btn:disabled { opacity: 0.45; pointer-events: none; }
-
-    /* Mood */
-    .mood-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
-    .mood-btn { border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--white); padding: 10px 4px; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-    .mood-btn .emoji { font-size: 22px; display: block; margin-bottom: 4px; }
-    .mood-btn .label { font-size: 11px; color: var(--ink-3); }
-    .mood-btn.selected { border-color: var(--green-mid); background: var(--green-light); }
-    .mood-btn.selected .label { color: var(--green-text); font-weight: 600; }
-
-    /* Chip */
-    .chip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .chip-btn { border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--white); padding: 10px; display: flex; align-items: center; gap: 7px; cursor: pointer; font-size: 12px; color: var(--ink-2); -webkit-tap-highlight-color: transparent; }
-    .chip-btn .check { width: 18px; height: 18px; border-radius: 4px; border: 1.5px solid var(--border); background: var(--surface); display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; }
-    .chip-btn.selected { border-color: var(--green-mid); background: var(--green-light); color: var(--green-text); }
-    .chip-btn.selected .check { background: var(--green-mid); border-color: var(--green-mid); color: white; }
-
-    /* Fields */
-    textarea, input[type="text"] { width: 100%; border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 11px 12px; font-size: 14px; font-family: var(--font); color: var(--ink); background: var(--white); resize: none; outline: none; -webkit-appearance: none; }
-    textarea:focus, input:focus { border-color: var(--green-mid); }
-    textarea::placeholder, input::placeholder { color: var(--ink-4); }
-
-    /* Confirm */
-    .confirm-icon { width: 72px; height: 72px; border-radius: 50%; background: var(--green-light); display: flex; align-items: center; justify-content: center; font-size: 36px; margin: 0 auto 16px; }
-    .confirm-title { font-size: 22px; font-weight: 700; text-align: center; margin-bottom: 6px; }
-    .confirm-sub   { font-size: 14px; text-align: center; color: var(--ink-3); margin-bottom: 20px; }
-    .stat-row { display: flex; gap: 10px; }
-    .stat-box { flex: 1; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; text-align: center; }
-    .stat-box .val { font-size: 20px; font-weight: 700; color: var(--green); }
-    .stat-box .key { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
-
-    /* History */
-    .shift-row { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
-    .shift-row .date { font-size: 13px; font-weight: 600; }
-    .shift-row .meta { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
-    .shift-row .hours { font-size: 16px; font-weight: 700; color: var(--green); margin-left: auto; }
-
-    /* Bottom nav */
-    .bottom-nav { display: flex; background: var(--white); border-top: 1px solid var(--border); flex-shrink: 0; }
-    .nav-btn { flex: 1; padding: 10px 4px 14px; display: flex; flex-direction: column; align-items: center; gap: 3px; border: none; background: none; cursor: pointer; font-size: 10px; font-weight: 500; color: var(--ink-4); -webkit-tap-highlight-color: transparent; }
-    .nav-btn .nav-icon { font-size: 20px; }
-    .nav-btn.active { color: var(--green); }
-
-    /* Loader / toast */
-    #loader { position: fixed; inset: 0; background: rgba(10,92,70,0.85); display: none; align-items: center; justify-content: center; flex-direction: column; gap: 12px; z-index: 200; }
-    #loader.show { display: flex; }
-    #loader .spinner { width: 36px; height: 36px; border: 3px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; }
-    #loader p { color: white; font-size: 14px; font-weight: 500; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    #toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(60px); background: var(--ink); color: white; padding: 10px 18px; border-radius: 30px; font-size: 13px; font-weight: 500; z-index: 300; transition: transform 0.25s; white-space: nowrap; pointer-events: none; }
-    #toast.show { transform: translateX(-50%) translateY(0); }
-
-    .error-banner { background: var(--red-light); border: 1px solid #fca5a5; border-radius: var(--radius-sm); padding: 10px 12px; font-size: 13px; color: var(--red); display: none; }
-    .error-banner.show { display: block; }
-
-    .section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); }
+    .status-badge .timer-text { margin-left:auto; font-size:16px; font-weight:700; font-variant-numeric:tabular-nums; }
+    .day-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+    .day-name   { font-size:13px; font-weight:700; color:var(--ink); }
+    .day-prog   { font-size:12px; color:var(--ink-3); }
+    .progress-bar  { height:4px; background:var(--border); border-radius:4px; margin-bottom:12px; overflow:hidden; }
+    .progress-fill { height:100%; background:var(--green-mid); border-radius:4px; transition:width 0.3s; }
+    .task-item { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--border); cursor:pointer; -webkit-tap-highlight-color:transparent; user-select:none; }
+    .task-item:last-child { border-bottom:none; padding-bottom:0; }
+    .task-check { width:22px; height:22px; border-radius:6px; border:1.5px solid var(--border); background:var(--surface); display:flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0; transition:all 0.15s; }
+    .task-item.done .task-check { background:var(--green-mid); border-color:var(--green-mid); color:white; }
+    .task-text { font-size:13px; color:var(--ink-2); flex:1; line-height:1.4; }
+    .task-item.done .task-text { text-decoration:line-through; color:var(--ink-4); }
+    .task-tag { font-size:10px; padding:2px 6px; border-radius:10px; flex-shrink:0; }
+    .tag-daily { background:#dcfce7; color:#166534; }
+    .tag-today { background:#dbeafe; color:#1e40af; }
+    .tag-med   { background:#ede9fe; color:#5b21b6; }
+    .sync-indicator { font-size:11px; color:var(--ink-4); text-align:right; margin-top:6px; min-height:14px; }
+    .btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:15px; border-radius:var(--radius); border:none; font-size:16px; font-weight:600; cursor:pointer; transition:opacity 0.15s,transform 0.1s; -webkit-tap-highlight-color:transparent; }
+    .btn:active { opacity:0.85; transform:scale(0.98); }
+    .btn-primary { background:var(--green); color:white; }
+    .btn-danger  { background:var(--red); color:white; }
+    .btn-ghost   { background:var(--white); color:var(--ink-2); border:1px solid var(--border); }
+    .mood-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+    .mood-btn { border:1.5px solid var(--border); border-radius:var(--radius-sm); background:var(--white); padding:10px 4px; text-align:center; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    .mood-btn .emoji { font-size:22px; display:block; margin-bottom:4px; }
+    .mood-btn .label { font-size:11px; color:var(--ink-3); }
+    .mood-btn.selected { border-color:var(--green-mid); background:var(--green-light); }
+    .mood-btn.selected .label { color:var(--green-text); font-weight:600; }
+    .chip-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .chip-btn { border:1.5px solid var(--border); border-radius:var(--radius-sm); background:var(--white); padding:10px; display:flex; align-items:center; gap:7px; cursor:pointer; font-size:12px; color:var(--ink-2); -webkit-tap-highlight-color:transparent; }
+    .chip-btn .check { width:18px; height:18px; border-radius:4px; border:1.5px solid var(--border); background:var(--surface); display:flex; align-items:center; justify-content:center; font-size:11px; flex-shrink:0; }
+    .chip-btn.selected { border-color:var(--green-mid); background:var(--green-light); color:var(--green-text); }
+    .chip-btn.selected .check { background:var(--green-mid); border-color:var(--green-mid); color:white; }
+    textarea, input[type="text"] { width:100%; border:1.5px solid var(--border); border-radius:var(--radius-sm); padding:11px 12px; font-size:14px; font-family:var(--font); color:var(--ink); background:var(--white); resize:none; outline:none; -webkit-appearance:none; }
+    textarea:focus, input:focus { border-color:var(--green-mid); }
+    textarea::placeholder, input::placeholder { color:var(--ink-4); }
+    .confirm-icon { width:72px; height:72px; border-radius:50%; background:var(--green-light); display:flex; align-items:center; justify-content:center; font-size:36px; margin:0 auto 16px; }
+    .confirm-title { font-size:22px; font-weight:700; text-align:center; margin-bottom:6px; }
+    .confirm-sub   { font-size:14px; text-align:center; color:var(--ink-3); margin-bottom:20px; }
+    .stat-row { display:flex; gap:10px; }
+    .stat-box { flex:1; background:var(--white); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px; text-align:center; }
+    .stat-box .val { font-size:20px; font-weight:700; color:var(--green); }
+    .stat-box .key { font-size:11px; color:var(--ink-3); margin-top:2px; }
+    .shift-row { background:var(--white); border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px 14px; display:flex; align-items:center; gap:10px; }
+    .shift-row .sdate { font-size:13px; font-weight:600; }
+    .shift-row .smeta { font-size:11px; color:var(--ink-3); margin-top:2px; }
+    .shift-row .shrs  { font-size:16px; font-weight:700; color:var(--green); margin-left:auto; }
+    .bottom-nav { display:flex; background:var(--white); border-top:1px solid var(--border); flex-shrink:0; }
+    .nav-btn { flex:1; padding:10px 4px 14px; display:flex; flex-direction:column; align-items:center; gap:3px; border:none; background:none; cursor:pointer; font-size:10px; font-weight:500; color:var(--ink-4); -webkit-tap-highlight-color:transparent; }
+    .nav-btn .nav-icon { font-size:20px; }
+    .nav-btn.active { color:var(--green); }
+    #loader { position:fixed; inset:0; background:rgba(10,92,70,0.85); display:none; align-items:center; justify-content:center; flex-direction:column; gap:12px; z-index:200; }
+    #loader.show { display:flex; }
+    #loader .spinner { width:36px; height:36px; border:3px solid rgba(255,255,255,0.3); border-top-color:white; border-radius:50%; animation:spin 0.8s linear infinite; }
+    #loader p { color:white; font-size:14px; font-weight:500; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    #toast { position:fixed; bottom:80px; left:50%; transform:translateX(-50%) translateY(60px); background:var(--ink); color:white; padding:10px 18px; border-radius:30px; font-size:13px; font-weight:500; z-index:300; transition:transform 0.25s; white-space:nowrap; pointer-events:none; }
+    #toast.show { transform:translateX(-50%) translateY(0); }
+    .error-banner { background:var(--red-light); border:1px solid #fca5a5; border-radius:var(--radius-sm); padding:10px 12px; font-size:13px; color:var(--red); display:none; }
+    .error-banner.show { display:block; }
   </style>
 </head>
 <body>
 <div id="app">
-
   <div class="app-header">
     <div class="greeting">Logged in as</div>
     <div class="title">Chevy 👋</div>
@@ -155,32 +107,20 @@
 
   <!-- HOME -->
   <div class="screen active" id="screen-home">
-
-    <div id="status-idle" class="status-badge idle">
-      <div class="dot"></div>
-      <span>Not checked in</span>
-    </div>
-    <div id="status-active" class="status-badge active" style="display:none">
-      <div class="dot"></div>
-      <span>Shift in progress</span>
-      <span class="timer-text" id="live-timer">0h 00m</span>
-    </div>
-
+    <div id="status-idle"   class="status-badge idle">  <div class="dot"></div><span>Not checked in</span></div>
+    <div id="status-active" class="status-badge active" style="display:none"><div class="dot"></div><span>Shift in progress</span><span class="timer-text" id="live-timer">0h 00m</span></div>
     <div id="error-home" class="error-banner"></div>
-
     <button class="btn btn-primary" id="btn-checkin">✅ &nbsp;Check In — Start Shift</button>
     <button class="btn btn-danger"  id="btn-checkout" style="display:none">🔴 &nbsp;Check Out — End Shift</button>
-
-    <!-- Daily task list -->
     <div class="card">
       <div class="day-header">
-        <span class="card-label" id="task-day-label" style="margin-bottom:0">Today's tasks</span>
-        <span class="progress" id="task-progress">0 / 0</span>
+        <span class="day-name" id="task-day-label">Today's tasks</span>
+        <span class="day-prog" id="task-progress">0 / 0</span>
       </div>
       <div class="progress-bar"><div class="progress-fill" id="task-progress-bar" style="width:0%"></div></div>
       <div id="task-list"></div>
+      <div class="sync-indicator" id="sync-status"></div>
     </div>
-
     <button class="btn btn-ghost" onclick="showHistory()">📋 &nbsp;My Recent Shifts</button>
     <div style="height:8px"></div>
   </div>
@@ -196,22 +136,19 @@
         <div class="mood-btn" data-val="😴 Tired"     onclick="selectMood('start',this)"><span class="emoji">😴</span><span class="label">Tired</span></div>
       </div>
     </div>
-
     <div class="card">
       <div class="card-label">Anything to flag?</div>
-      <div class="chip-grid">
+      <div class="chip-grid" id="flag-grid">
         <div class="chip-btn" data-val="Pain or discomfort" onclick="toggleChip(this)"><div class="check"></div>Pain or discomfort</div>
         <div class="chip-btn" data-val="Slept poorly"       onclick="toggleChip(this)"><div class="check"></div>Slept poorly</div>
         <div class="chip-btn" data-val="Appetite low"       onclick="toggleChip(this)"><div class="check"></div>Appetite low</div>
         <div class="chip-btn" data-val="Mobility issue"     onclick="toggleChip(this)"><div class="check"></div>Mobility issue</div>
       </div>
     </div>
-
     <div class="card">
       <div class="card-label">Quick note (optional)</div>
       <textarea id="checkin-note" rows="3" placeholder="Gm, brought breakfast…"></textarea>
     </div>
-
     <div id="error-checkin" class="error-banner"></div>
     <button class="btn btn-primary" onclick="submitCheckIn()">Start Shift →</button>
     <button class="btn btn-ghost"   onclick="goHome()">Cancel</button>
@@ -220,7 +157,6 @@
 
   <!-- CHECK-OUT -->
   <div class="screen" id="screen-checkout">
-
     <div class="card">
       <div class="card-label">Tasks completed today</div>
       <div class="chip-grid" id="checklist-grid">
@@ -232,7 +168,6 @@
         <div class="chip-btn" data-val="Exercise Help"    onclick="toggleChip(this)"><div class="check"></div>Exercise Help</div>
       </div>
     </div>
-
     <div class="card">
       <div class="card-label">How is Lorna feeling now?</div>
       <div class="mood-grid" id="mood-end-grid">
@@ -242,22 +177,9 @@
         <div class="mood-btn" data-val="😴 Tired"    onclick="selectMood('end',this)"><span class="emoji">😴</span><span class="label">Tired</span></div>
       </div>
     </div>
-
-    <div class="card">
-      <div class="card-label">Meals prepared today</div>
-      <input type="text" id="meals-input" placeholder="e.g. Curry goat, rice…">
-    </div>
-
-    <div class="card">
-      <div class="card-label">Any concerns?</div>
-      <textarea id="concerns-input" rows="3" placeholder="Bowel movement, weakness, pain…"></textarea>
-    </div>
-
-    <div class="card">
-      <div class="card-label">Supplies needed</div>
-      <textarea id="supplies-input" rows="2" placeholder="e.g. Pine-Sol, bananas, pull-ups…"></textarea>
-    </div>
-
+    <div class="card"><div class="card-label">Meals prepared today</div><input type="text" id="meals-input" placeholder="e.g. Curry goat, rice…"></div>
+    <div class="card"><div class="card-label">Any concerns?</div><textarea id="concerns-input" rows="3" placeholder="Bowel movement, weakness, pain…"></textarea></div>
+    <div class="card"><div class="card-label">Supplies needed</div><textarea id="supplies-input" rows="2" placeholder="e.g. Pine-Sol, bananas, pull-ups…"></textarea></div>
     <div id="error-checkout" class="error-banner"></div>
     <button class="btn btn-danger"  onclick="submitCheckOut()">Submit Check-Out →</button>
     <button class="btn btn-ghost"   onclick="goHome()">Cancel</button>
@@ -279,7 +201,7 @@
 
   <!-- HISTORY -->
   <div class="screen" id="screen-history">
-    <div class="section-label">Recent Shifts</div>
+    <p style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-3)">Recent Shifts</p>
     <div id="history-list"><div style="text-align:center;color:var(--ink-4);padding:32px 0;font-size:14px">Loading…</div></div>
     <button class="btn btn-ghost" onclick="goHome()">← Back</button>
     <div style="height:8px"></div>
@@ -290,67 +212,40 @@
     <button class="nav-btn"        id="nav-history" onclick="showHistory()"><span class="nav-icon">📋</span>My Shifts</button>
   </div>
 </div>
-
 <div id="toast"></div>
 <div id="loader"><div class="spinner"></div><p id="loader-msg">Saving…</p></div>
 
 <script>
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzqGor3xEbVEO6wGq8o-9cCnvU6q_aG9A2rgwDFyrXS4Cab-m5OMAinK-e3JzNmcLTvHQ/exec';
+const SCRIPT_URL   = 'https://script.google.com/macros/s/AKfycbzqGor3xEbVEO6wGq8o-9cCnvU6q_aG9A2rgwDFyrXS4Cab-m5OMAinK-e3JzNmcLTvHQ/exec';
 const CAREGIVER    = 'Chevy';
 const CHECKIN_SHEET  = '(Check-In form)';
 const CHECKOUT_SHEET = '(Check-Out form)';
 const SHIFTLOG_SHEET = 'SHIFT_LOG';
 
-let shiftActive = false;
-let checkInTime = null;
-let timerInterval = null;
-let moodStart = '🙂 Good';
-let moodEnd   = '🙂 Good';
+let shiftActive = false, checkInTime = null, timerInterval = null;
+let moodStart = '🙂 Good', moodEnd = '🙂 Good';
+let taskState = {}, taskSyncTimer = null;
 
-/* ── Weekly task schedule ── */
 const DAILY_TASKS = [
-  { text: 'Open shades',                      tag: 'daily' },
-  { text: 'Cook protein for today',           tag: 'daily' },
-  { text: 'Wash dishes & wipe stove',         tag: 'daily' },
-  { text: 'Medications at 11:00 AM',          tag: 'med'   },
-  { text: 'Light lunch / fruit cup',          tag: 'daily' },
-  { text: 'Medications at 1:00 PM',           tag: 'med'   },
-  { text: 'Dish out & cover dinner',          tag: 'daily' },
-  { text: 'Take out garbage',                 tag: 'daily' },
+  { text:'Open shades',                   tag:'daily' },
+  { text:'Cook protein for today',        tag:'daily' },
+  { text:'Wash dishes & wipe stove',      tag:'daily' },
+  { text:'Medications at 11:00 AM',       tag:'med'   },
+  { text:'Light lunch / fruit cup',       tag:'daily' },
+  { text:'Medications at 1:00 PM',        tag:'med'   },
+  { text:'Dish out & cover dinner',       tag:'daily' },
+  { text:'Take out garbage',              tag:'daily' },
 ];
-
 const DAY_TASKS = {
-  0: [], // Sunday — off
-  1: [ // Monday
-    { text: 'Shower day',                     tag: 'today' },
-    { text: 'Change bedding / sheets',        tag: 'today' },
-    { text: 'Sweep & mop kitchen',            tag: 'today' },
-    { text: 'Vacuum bedroom',                 tag: 'today' },
-  ],
-  2: [], // Tuesday — off
-  3: [ // Wednesday
-    { text: 'Food shopping',                  tag: 'today' },
-    { text: 'Clean bathroom',                 tag: 'today' },
-    { text: 'Season & portion meat for freezer', tag: 'today' },
-  ],
-  4: [ // Thursday
-    { text: 'Clean microwave',                tag: 'today' },
-    { text: 'Clean cabinet handles & stove',  tag: 'today' },
-    { text: 'Fold laundry',                   tag: 'today' },
-  ],
-  5: [ // Friday
-    { text: 'Hair wash day',                  tag: 'today' },
-    { text: 'Vacuum all rooms',               tag: 'today' },
-    { text: 'Take out recycle',               tag: 'today' },
-  ],
-  6: [], // Saturday
+  1:[{text:'Shower day',tag:'today'},{text:'Change bedding / sheets',tag:'today'},{text:'Sweep & mop kitchen',tag:'today'},{text:'Vacuum bedroom',tag:'today'}],
+  2:[],
+  3:[{text:'Food shopping',tag:'today'},{text:'Clean bathroom',tag:'today'},{text:'Season & portion meat for freezer',tag:'today'}],
+  4:[{text:'Clean microwave',tag:'today'},{text:'Clean cabinet handles & stove',tag:'today'},{text:'Fold laundry',tag:'today'}],
+  5:[{text:'Hair wash day',tag:'today'},{text:'Vacuum all rooms',tag:'today'},{text:'Take out recycle',tag:'today'}],
+  0:[],6:[],
 };
-
 const DAY_NAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
-let taskState = {}; // { taskText: true/false }
-
-/* ── Init ── */
 document.addEventListener('DOMContentLoaded', () => {
   updateHeaderDate();
   setInterval(updateHeaderDate, 30000);
@@ -359,335 +254,169 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function updateHeaderDate() {
-  const now = new Date();
   document.getElementById('header-date').textContent =
-    now.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' });
+    new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
 }
 
-/* ── Task list ── */
 function buildTaskList() {
-  const now    = new Date();
-  const dayNum = now.getDay();
+  const dayNum = new Date().getDay();
   const tasks  = [...DAILY_TASKS, ...(DAY_TASKS[dayNum] || [])];
-
-  document.getElementById('task-day-label').textContent =
-    DAY_NAMES[dayNum] + "'s tasks";
-
-  const saved = JSON.parse(localStorage.getItem('taskState_' + todayStr()) || '{}');
-  taskState = saved;
-
+  document.getElementById('task-day-label').textContent = DAY_NAMES[dayNum] + "'s tasks";
+  taskState = JSON.parse(localStorage.getItem('taskState_' + todayStr()) || '{}');
   const list = document.getElementById('task-list');
-  list.innerHTML = tasks.map((t, i) => {
-    const done = taskState[t.text] || false;
-    const tagClass = t.tag === 'med' ? 'tag-med' : t.tag === 'today' ? 'tag-today' : 'tag-daily';
-    const tagLabel = t.tag === 'med' ? '💊 Meds' : t.tag === 'today' ? '📅 Today' : '🔁 Daily';
-    return `
-      <div class="task-item ${done ? 'done' : ''}" onclick="toggleTask(this, '${t.text.replace(/'/g,"\\'")}')">
-        <div class="task-check">${done ? '✓' : ''}</div>
-        <div class="task-text">${t.text}</div>
-        <span class="task-tag ${tagClass}">${tagLabel}</span>
-      </div>`;
+  list.innerHTML = tasks.map(t => {
+    const done = !!taskState[t.text];
+    const tagCls = t.tag==='med'?'tag-med':t.tag==='today'?'tag-today':'tag-daily';
+    const tagLbl = t.tag==='med'?'💊 Meds':t.tag==='today'?'📅 Today':'🔁 Daily';
+    return `<div class="task-item${done?' done':''}" onclick="toggleTask(this,'${t.text.replace(/'/g,"\\'")}')">
+      <div class="task-check">${done?'✓':''}</div>
+      <div class="task-text">${t.text}</div>
+      <span class="task-tag ${tagCls}">${tagLbl}</span>
+    </div>`;
   }).join('');
-
   updateProgress(tasks.length);
 }
 
 function toggleTask(el, text) {
-  const done = !taskState[text];
-  taskState[text] = done;
-  el.classList.toggle('done', done);
-  el.querySelector('.task-check').textContent = done ? '✓' : '';
+  taskState[text] = !taskState[text];
+  el.classList.toggle('done', taskState[text]);
+  el.querySelector('.task-check').textContent = taskState[text] ? '✓' : '';
   localStorage.setItem('taskState_' + todayStr(), JSON.stringify(taskState));
-  const total = document.querySelectorAll('.task-item').length;
-  updateProgress(total);
+  updateProgress(document.querySelectorAll('.task-item').length);
+  // Debounced sync to server so dashboard can see progress live
+  document.getElementById('sync-status').textContent = 'Syncing…';
+  clearTimeout(taskSyncTimer);
+  taskSyncTimer = setTimeout(syncTasksToServer, 1200);
+}
+
+async function syncTasksToServer() {
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method:'POST', headers:{'Content-Type':'text/plain'},
+      body: JSON.stringify({ action:'task_update', date:todayStr(), caregiver:CAREGIVER, tasks:taskState })
+    });
+    const d = await res.json();
+    document.getElementById('sync-status').textContent = d.success ? '✓ Synced' : '⚠️ Sync failed';
+    setTimeout(() => { document.getElementById('sync-status').textContent = ''; }, 2000);
+  } catch(e) {
+    document.getElementById('sync-status').textContent = '⚠️ Offline — saved locally';
+    setTimeout(() => { document.getElementById('sync-status').textContent = ''; }, 3000);
+  }
 }
 
 function updateProgress(total) {
   const done = Object.values(taskState).filter(Boolean).length;
-  const pct  = total ? Math.round((done / total) * 100) : 0;
+  const pct  = total ? Math.round(done/total*100) : 0;
   document.getElementById('task-progress').textContent = done + ' / ' + total;
   document.getElementById('task-progress-bar').style.width = pct + '%';
 }
 
-/* ── State persistence ── */
-function saveState() {
-  localStorage.setItem('shiftActive', shiftActive ? '1' : '0');
-  localStorage.setItem('checkInTime', checkInTime ? checkInTime.toISOString() : '');
-}
+/* State */
+function saveState()    { localStorage.setItem('shiftActive',shiftActive?'1':'0'); localStorage.setItem('checkInTime',checkInTime?checkInTime.toISOString():''); }
+function restoreState() { if(localStorage.getItem('shiftActive')==='1'&&localStorage.getItem('checkInTime')){shiftActive=true;checkInTime=new Date(localStorage.getItem('checkInTime'));showActiveState();} }
 
-function restoreState() {
-  if (localStorage.getItem('shiftActive') === '1' && localStorage.getItem('checkInTime')) {
-    shiftActive  = true;
-    checkInTime  = new Date(localStorage.getItem('checkInTime'));
-    showActiveState();
-  }
-}
-
-/* ── Navigation ── */
-function showScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById('screen-' + id).classList.add('active');
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-  if (id === 'home')    document.getElementById('nav-home').classList.add('active');
-  if (id === 'history') document.getElementById('nav-history').classList.add('active');
-}
-
+/* Nav */
+function showScreen(id) { document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById('screen-'+id).classList.add('active'); document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active')); if(id==='home')document.getElementById('nav-home').classList.add('active'); if(id==='history')document.getElementById('nav-history').classList.add('active'); }
 function goHome() { showScreen('home'); clearErrors(); }
+function showHistory() { showScreen('history'); document.getElementById('nav-history').classList.add('active'); document.getElementById('nav-home').classList.remove('active'); loadHistory(); }
 
-function showHistory() {
-  showScreen('history');
-  document.getElementById('nav-history').classList.add('active');
-  document.getElementById('nav-home').classList.remove('active');
-  loadHistory();
+/* Home states */
+function showActiveState() { document.getElementById('status-idle').style.display='none'; document.getElementById('status-active').style.display='flex'; document.getElementById('btn-checkin').style.display='none'; document.getElementById('btn-checkout').style.display='block'; startTimer(); }
+function showIdleState()   { document.getElementById('status-idle').style.display='flex'; document.getElementById('status-active').style.display='none'; document.getElementById('btn-checkin').style.display='block'; document.getElementById('btn-checkout').style.display='none'; stopTimer(); }
+
+/* Timer */
+function startTimer() { stopTimer(); updateTimer(); timerInterval=setInterval(updateTimer,30000); }
+function stopTimer()  { if(timerInterval){clearInterval(timerInterval);timerInterval=null;} }
+function updateTimer() { if(!checkInTime)return; const diff=Date.now()-checkInTime.getTime(); const h=Math.floor(diff/3600000),m=Math.floor((diff%3600000)/60000); document.getElementById('live-timer').textContent=h+'h '+String(m).padStart(2,'0')+'m'; }
+
+/* Mood/chips */
+function selectMood(w,el) { const g=w==='start'?'mood-start-grid':'mood-end-grid'; document.querySelectorAll('#'+g+' .mood-btn').forEach(b=>b.classList.remove('selected')); el.classList.add('selected'); if(w==='start')moodStart=el.dataset.val; else moodEnd=el.dataset.val; }
+function toggleChip(el) { el.classList.toggle('selected'); el.querySelector('.check').textContent=el.classList.contains('selected')?'✓':''; }
+function getSelectedChips(id) { return [...document.querySelectorAll('#'+id+' .chip-btn.selected')].map(c=>c.dataset.val); }
+function resetChips(id) { document.querySelectorAll('#'+id+' .chip-btn').forEach(c=>{c.classList.remove('selected');c.querySelector('.check').textContent='';}); }
+function resetMood(id,def) { document.querySelectorAll('#'+id+' .mood-btn').forEach(b=>b.classList.toggle('selected',b.dataset.val===def)); }
+
+/* UI helpers */
+function showError(id,msg){const el=document.getElementById('error-'+id);el.textContent=msg;el.classList.add('show');}
+function clearErrors(){document.querySelectorAll('.error-banner').forEach(e=>{e.classList.remove('show');e.textContent=''});}
+function showLoader(msg){document.getElementById('loader-msg').textContent=msg||'Saving…';document.getElementById('loader').classList.add('show');}
+function hideLoader(){document.getElementById('loader').classList.remove('show');}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+
+/* Date helpers */
+function todayStr(){const d=new Date();return(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear();}
+function nowFormatted(fmt){const d=new Date();if(fmt==='date')return(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear();if(fmt==='time'){let h=d.getHours(),m=d.getMinutes();const ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap;}return d.toISOString();}
+function formatTimeFromDate(d){let h=d.getHours(),m=d.getMinutes();const ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap;}
+function calcHours(s,e){return Math.round(((e-s)/3600000)*100)/100;}
+
+/* API */
+async function appendRow(sheet,row){const res=await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({sheet,row})});const d=await res.json();if(!d.success)throw new Error(d.error||'Could not save.');return d;}
+async function getSheetValues(sheet){const res=await fetch(SCRIPT_URL+'?sheet='+encodeURIComponent(sheet));if(!res.ok)throw new Error('Could not read.');const d=await res.json();return(d.values||[]).slice(1);}
+
+/* Check-In */
+document.getElementById('btn-checkin').onclick=()=>{clearErrors();resetMood('mood-start-grid','🙂 Good');resetChips('flag-grid');document.getElementById('checkin-note').value='';moodStart='🙂 Good';showScreen('checkin');};
+async function submitCheckIn(){
+  clearErrors();showLoader('Checking in…');
+  const ts=new Date(),dateKey=nowFormatted('date'),startTime=formatTimeFromDate(ts);
+  const flags=getSelectedChips('flag-grid'),note=document.getElementById('checkin-note').value.trim();
+  const arrivalNotes=[note,flags.length?'Flags: '+flags.join(', '):''].filter(Boolean).join(' | ');
+  try{
+    await appendRow(CHECKIN_SHEET,[dateKey+' '+startTime,CAREGIVER,moodStart,flags.join(', '),arrivalNotes]);
+    shiftActive=true;checkInTime=ts;saveState();showActiveState();hideLoader();showScreen('home');
+    toast('✅ Checked in at '+startTime);
+  }catch(err){hideLoader();showError('checkin','⚠️ '+err.message);}
 }
 
-/* ── Home states ── */
-function showActiveState() {
-  document.getElementById('status-idle').style.display   = 'none';
-  document.getElementById('status-active').style.display = 'flex';
-  document.getElementById('btn-checkin').style.display   = 'none';
-  document.getElementById('btn-checkout').style.display  = 'block';
-  startTimer();
-}
-
-function showIdleState() {
-  document.getElementById('status-idle').style.display   = 'flex';
-  document.getElementById('status-active').style.display = 'none';
-  document.getElementById('btn-checkin').style.display   = 'block';
-  document.getElementById('btn-checkout').style.display  = 'none';
-  stopTimer();
-}
-
-/* ── Timer ── */
-function startTimer() {
-  stopTimer();
-  updateTimer();
-  timerInterval = setInterval(updateTimer, 30000);
-}
-
-function stopTimer() { if (timerInterval) { clearInterval(timerInterval); timerInterval = null; } }
-
-function updateTimer() {
-  if (!checkInTime) return;
-  const diff = Date.now() - checkInTime.getTime();
-  const h = Math.floor(diff / 3600000);
-  const m = Math.floor((diff % 3600000) / 60000);
-  document.getElementById('live-timer').textContent = h + 'h ' + String(m).padStart(2,'0') + 'm';
-}
-
-/* ── Mood + chips ── */
-function selectMood(which, el) {
-  const grid = which === 'start' ? 'mood-start-grid' : 'mood-end-grid';
-  document.querySelectorAll('#' + grid + ' .mood-btn').forEach(b => b.classList.remove('selected'));
-  el.classList.add('selected');
-  if (which === 'start') moodStart = el.dataset.val;
-  else                   moodEnd   = el.dataset.val;
-}
-
-function toggleChip(el) {
-  el.classList.toggle('selected');
-  el.querySelector('.check').textContent = el.classList.contains('selected') ? '✓' : '';
-}
-
-function getSelectedChips(gridId) {
-  return [...document.querySelectorAll('#' + gridId + ' .chip-btn.selected')].map(c => c.dataset.val);
-}
-
-function resetChips(gridId) {
-  document.querySelectorAll('#' + gridId + ' .chip-btn').forEach(c => {
-    c.classList.remove('selected');
-    c.querySelector('.check').textContent = '';
-  });
-}
-
-function resetMood(gridId, def) {
-  document.querySelectorAll('#' + gridId + ' .mood-btn').forEach(b => {
-    b.classList.toggle('selected', b.dataset.val === def);
-  });
-}
-
-/* ── Errors / loader / toast ── */
-function showError(id, msg) { const el = document.getElementById('error-' + id); el.textContent = msg; el.classList.add('show'); }
-function clearErrors()      { document.querySelectorAll('.error-banner').forEach(e => { e.classList.remove('show'); e.textContent = ''; }); }
-function showLoader(msg)    { document.getElementById('loader-msg').textContent = msg || 'Saving…'; document.getElementById('loader').classList.add('show'); }
-function hideLoader()       { document.getElementById('loader').classList.remove('show'); }
-function toast(msg)         { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2500); }
-
-/* ── Date helpers ── */
-function todayStr() {
-  const d = new Date();
-  return (d.getMonth()+1) + '/' + d.getDate() + '/' + d.getFullYear();
-}
-
-function nowFormatted(fmt) {
-  const d = new Date();
-  if (fmt === 'date') return (d.getMonth()+1) + '/' + d.getDate() + '/' + d.getFullYear();
-  if (fmt === 'time') {
-    let h = d.getHours(), m = d.getMinutes();
-    const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
-    return h + ':' + String(m).padStart(2,'0') + ' ' + ap;
-  }
-  return d.toISOString();
-}
-
-function formatTimeFromDate(d) {
-  let h = d.getHours(), m = d.getMinutes();
-  const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
-  return h + ':' + String(m).padStart(2,'0') + ' ' + ap;
-}
-
-function calcHours(start, end) {
-  return Math.round(((end - start) / 3600000) * 100) / 100;
-}
-
-/* ── API ── */
-async function appendRow(sheetName, rowValues) {
-  const res = await fetch(SCRIPT_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain' },
-    body: JSON.stringify({ sheet: sheetName, row: rowValues })
-  });
-  const data = await res.json();
-  if (!data.success) throw new Error(data.error || 'Could not save.');
-  return data;
-}
-
-async function getSheetValues(sheetName) {
-  const url = SCRIPT_URL + '?sheet=' + encodeURIComponent(sheetName);
-  const res = await fetch(url);
-  if (!res.ok) throw new Error('Could not read sheet.');
-  const data = await res.json();
-  return (data.values || []).slice(1);
-}
-
-/* ── Check-In ── */
-document.getElementById('btn-checkin').onclick = () => {
-  clearErrors();
-  resetMood('mood-start-grid', '🙂 Good');
-  resetChips('flag-grid');
-  document.getElementById('checkin-note').value = '';
-  moodStart = '🙂 Good';
-  showScreen('checkin');
-};
-
-async function submitCheckIn() {
-  clearErrors();
-  showLoader('Checking in…');
-  const ts        = new Date();
-  const dateKey   = nowFormatted('date');
-  const startTime = formatTimeFromDate(ts);
-  const flags     = getSelectedChips('flag-grid');
-  const note      = document.getElementById('checkin-note').value.trim();
-  const arrivalNotes = [note, flags.length ? 'Flags: ' + flags.join(', ') : ''].filter(Boolean).join(' | ');
-
-  const row = [dateKey + ' ' + startTime, CAREGIVER, moodStart, flags.join(', '), arrivalNotes];
-
-  try {
-    await appendRow(CHECKIN_SHEET, row);
-    shiftActive = true; checkInTime = ts; saveState();
-    showActiveState(); hideLoader(); showScreen('home');
-    toast('✅ Checked in at ' + startTime);
-  } catch(err) {
-    hideLoader();
-    showError('checkin', '⚠️ ' + err.message);
-  }
-}
-
-/* ── Check-Out ── */
-document.getElementById('btn-checkout').onclick = () => {
-  clearErrors();
-  resetMood('mood-end-grid', '🙂 Good');
-  resetChips('checklist-grid');
-  document.getElementById('meals-input').value    = '';
-  document.getElementById('concerns-input').value = '';
-  document.getElementById('supplies-input').value = '';
-  moodEnd = '🙂 Good';
-
-  // Pre-check completed tasks from today's list
-  const done = Object.entries(taskState).filter(([,v]) => v).map(([k]) => k);
-  if (done.some(t => /shower/i.test(t))) {
-    const el = document.querySelector('#checklist-grid .chip-btn[data-val="Shower / Bath"]');
-    if (el) { el.classList.add('selected'); el.querySelector('.check').textContent = '✓'; }
-  }
-  if (done.some(t => /sheet/i.test(t))) {
-    const el = document.querySelector('#checklist-grid .chip-btn[data-val="Sheet Change"]');
-    if (el) { el.classList.add('selected'); el.querySelector('.check').textContent = '✓'; }
-  }
-  if (done.some(t => /meal|cook|dish/i.test(t))) {
-    const el = document.querySelector('#checklist-grid .chip-btn[data-val="Meal Prep"]');
-    if (el) { el.classList.add('selected'); el.querySelector('.check').textContent = '✓'; }
-  }
-  if (done.some(t => /medication/i.test(t))) {
-    const el = document.querySelector('#checklist-grid .chip-btn[data-val="Medications"]');
-    if (el) { el.classList.add('selected'); el.querySelector('.check').textContent = '✓'; }
-  }
-  if (done.some(t => /exercise|walk/i.test(t))) {
-    const el = document.querySelector('#checklist-grid .chip-btn[data-val="Exercise Help"]');
-    if (el) { el.classList.add('selected'); el.querySelector('.check').textContent = '✓'; }
-  }
-
+/* Check-Out */
+document.getElementById('btn-checkout').onclick=()=>{
+  clearErrors();resetMood('mood-end-grid','🙂 Good');resetChips('checklist-grid');
+  document.getElementById('meals-input').value=document.getElementById('concerns-input').value=document.getElementById('supplies-input').value='';
+  moodEnd='🙂 Good';
+  // Pre-fill checklist from today's completed tasks
+  const done=Object.entries(taskState).filter(([,v])=>v).map(([k])=>k);
+  [{val:'Shower / Bath',test:/shower|bath/i},{val:'Sheet Change',test:/sheet/i},{val:'Meal Prep',test:/meal|cook|dish/i},{val:'Medications',test:/medication/i},{val:'Exercise Help',test:/exercise|walk/i}]
+    .forEach(({val,test})=>{
+      if(done.some(t=>test.test(t))){const el=document.querySelector(`#checklist-grid .chip-btn[data-val="${val}"]`);if(el){el.classList.add('selected');el.querySelector('.check').textContent='✓';}}
+    });
   showScreen('checkout');
 };
-
-async function submitCheckOut() {
-  clearErrors();
-  showLoader('Submitting shift…');
-  const endTime    = new Date();
-  const dateKey    = checkInTime
-    ? (checkInTime.getMonth()+1) + '/' + checkInTime.getDate() + '/' + checkInTime.getFullYear()
-    : nowFormatted('date');
-  const endTimeStr = formatTimeFromDate(endTime);
-  const checklist  = getSelectedChips('checklist-grid');
-  const meals      = document.getElementById('meals-input').value.trim();
-  const concerns   = document.getElementById('concerns-input').value.trim();
-  const supplies   = document.getElementById('supplies-input').value.trim();
-  const hours      = checkInTime ? calcHours(checkInTime, endTime) : 0;
-
-  // Include completed daily tasks in the checklist
-  const completedDailyTasks = Object.entries(taskState).filter(([,v]) => v).map(([k]) => k);
-  const allCompleted = [...new Set([...checklist, ...completedDailyTasks])];
-
-  const row = [dateKey + ' ' + endTimeStr, CAREGIVER, meals, allCompleted.join(', '), moodEnd, concerns, supplies];
-
-  try {
-    await appendRow(CHECKOUT_SHEET, row);
-    shiftActive = false; checkInTime = null; saveState();
-    // Clear today's task state after successful checkout
-    localStorage.removeItem('taskState_' + dateKey);
-    taskState = {};
-    buildTaskList();
-    showIdleState(); hideLoader();
-    document.getElementById('confirm-title').textContent = 'Shift submitted! 🎉';
-    document.getElementById('confirm-sub').textContent   = 'All done for today, Chevy.';
-    document.getElementById('stat-hours').textContent    = hours.toFixed(2) + 'h';
-    document.getElementById('stat-tasks').textContent    = checklist.length;
-    document.getElementById('confirm-stats').style.display = 'flex';
+async function submitCheckOut(){
+  clearErrors();showLoader('Submitting shift…');
+  const endTime=new Date();
+  const dateKey=checkInTime?(checkInTime.getMonth()+1)+'/'+checkInTime.getDate()+'/'+checkInTime.getFullYear():nowFormatted('date');
+  const endTimeStr=formatTimeFromDate(endTime);
+  const checklist=getSelectedChips('checklist-grid');
+  const meals=document.getElementById('meals-input').value.trim();
+  const concerns=document.getElementById('concerns-input').value.trim();
+  const supplies=document.getElementById('supplies-input').value.trim();
+  const hours=checkInTime?calcHours(checkInTime,endTime):0;
+  const allDone=[...new Set([...checklist,...Object.entries(taskState).filter(([,v])=>v).map(([k])=>k)])];
+  try{
+    await appendRow(CHECKOUT_SHEET,[dateKey+' '+endTimeStr,CAREGIVER,meals,allDone.join(', '),moodEnd,concerns,supplies]);
+    // Final task sync
+    await syncTasksToServer();
+    shiftActive=false;checkInTime=null;saveState();
+    localStorage.removeItem('taskState_'+dateKey);taskState={};buildTaskList();
+    showIdleState();hideLoader();
+    document.getElementById('confirm-title').textContent='Shift submitted! 🎉';
+    document.getElementById('confirm-sub').textContent='All done for today, Chevy.';
+    document.getElementById('stat-hours').textContent=hours.toFixed(2)+'h';
+    document.getElementById('stat-tasks').textContent=checklist.length;
+    document.getElementById('confirm-stats').style.display='flex';
     showScreen('confirm');
-  } catch(err) {
-    hideLoader();
-    showError('checkout', '⚠️ ' + err.message);
-  }
+  }catch(err){hideLoader();showError('checkout','⚠️ '+err.message);}
 }
 
-/* ── History ── */
-async function loadHistory() {
-  const list = document.getElementById('history-list');
-  list.innerHTML = '<div style="text-align:center;color:var(--ink-4);padding:32px 0;font-size:14px">Loading…</div>';
-  try {
-    const rows = await getSheetValues(SHIFTLOG_SHEET);
-    const mine = rows.filter(r => String(r[1]||'').trim().toLowerCase() === 'chevy' && r[0]).slice(-10).reverse();
-    if (!mine.length) { list.innerHTML = '<div style="text-align:center;color:var(--ink-4);padding:32px 0;font-size:14px">No shifts found yet.</div>'; return; }
-    list.innerHTML = mine.map(r => `
-      <div class="shift-row">
-        <div>
-          <div class="date">${r[0]} ${r[10]||''}</div>
-          <div class="meta">${r[2]||'—'} → ${r[3]||'—'}</div>
-        </div>
-        <div class="hours">${r[4] ? parseFloat(r[4]).toFixed(1)+'h' : '—'}</div>
-      </div>`).join('');
-  } catch(err) {
-    list.innerHTML = '<div style="text-align:center;color:var(--red);padding:32px 0;font-size:13px">Could not load shifts.</div>';
-  }
+/* History */
+async function loadHistory(){
+  const list=document.getElementById('history-list');
+  list.innerHTML='<div style="text-align:center;color:var(--ink-4);padding:32px 0;font-size:14px">Loading…</div>';
+  try{
+    const rows=await getSheetValues(SHIFTLOG_SHEET);
+    const mine=rows.filter(r=>String(r[1]||'').trim().toLowerCase()==='chevy'&&r[0]).slice(-10).reverse();
+    if(!mine.length){list.innerHTML='<div style="text-align:center;color:var(--ink-4);padding:32px 0;font-size:14px">No shifts found yet.</div>';return;}
+    list.innerHTML=mine.map(r=>`<div class="shift-row"><div><div class="sdate">${r[0]} ${r[10]||''}</div><div class="smeta">${r[2]||'—'} → ${r[3]||'—'}</div></div><div class="shrs">${r[4]?parseFloat(r[4]).toFixed(1)+'h':'—'}</div></div>`).join('');
+  }catch(err){list.innerHTML='<div style="text-align:center;color:var(--red);padding:32px 0;font-size:13px">Could not load shifts.</div>';}
 }
 </script>
 </body>
