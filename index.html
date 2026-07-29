@@ -52,6 +52,10 @@
     .tag-today { background:#dbeafe; color:#1e40af; }
     .tag-med   { background:#ede9fe; color:#5b21b6; }
     .sync-indicator { font-size:11px; color:var(--ink-4); text-align:right; margin-top:6px; min-height:14px; }
+    .msg-banner { background:var(--blue-light,#eff6ff); border:1px solid #bfdbfe; border-radius:var(--radius-sm); padding:12px 14px; display:none; }
+    .msg-banner.show { display:block; }
+    .msg-banner-label { font-size:11px; font-weight:700; color:#1e40af; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:4px; }
+    .msg-banner-text { font-size:13px; color:#1e3a8a; line-height:1.5; }
     .btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:15px; border-radius:var(--radius); border:none; font-size:16px; font-weight:600; cursor:pointer; transition:opacity 0.15s,transform 0.1s; -webkit-tap-highlight-color:transparent; }
     .btn:active { opacity:0.85; transform:scale(0.98); }
     .btn-primary { background:var(--green); color:white; }
@@ -109,6 +113,11 @@
   <div class="screen active" id="screen-home">
     <div id="status-idle"   class="status-badge idle">  <div class="dot"></div><span>Not checked in</span></div>
     <div id="status-active" class="status-badge active" style="display:none"><div class="dot"></div><span>Shift in progress</span><span class="timer-text" id="live-timer">0h 00m</span></div>
+    <div id="msg-banner" class="msg-banner">
+      <div class="msg-banner-label">📌 Message from Jerome</div>
+      <div class="msg-banner-text" id="msg-banner-text"></div>
+    </div>
+
     <div id="error-home" class="error-banner"></div>
     <button class="btn btn-primary" id="btn-checkin">✅ &nbsp;Check In — Start Shift</button>
     <button class="btn btn-danger"  id="btn-checkout" style="display:none">🔴 &nbsp;Check Out — End Shift</button>
@@ -251,7 +260,28 @@ document.addEventListener('DOMContentLoaded', () => {
   setInterval(updateHeaderDate, 30000);
   buildTaskList();
   restoreState();
+  fetchDailyMessage();
+  setInterval(fetchDailyMessage, 90000); // check for new messages every 90s
 });
+
+async function fetchDailyMessage() {
+  try {
+    const res = await fetch(SCRIPT_URL + '?sheet=' + encodeURIComponent('DAILY_NOTES'));
+    if (!res.ok) return;
+    const d = await res.json();
+    if (d.error) return;
+    const rows = (d.values || []).slice(1);
+    const today = todayStr();
+    const row = rows.find(r => String(r[0]||'').trim() === today);
+    const banner = document.getElementById('msg-banner');
+    if (row && row[1] && String(row[1]).trim()) {
+      document.getElementById('msg-banner-text').textContent = row[1];
+      banner.classList.add('show');
+    } else {
+      banner.classList.remove('show');
+    }
+  } catch (e) { /* silent fail — message is a nice-to-have, not critical path */ }
+}
 
 function updateHeaderDate() {
   document.getElementById('header-date').textContent =
