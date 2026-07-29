@@ -145,6 +145,17 @@
       <div class="last-sync" id="dash-last-sync"></div>
     </div>
 
+    <div class="section-label">Message for Chevy</div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:8px">Anything specific for today?</div>
+      <textarea class="msg-textarea" id="daily-message" placeholder="e.g. Nurse visits at 2pm — have Lorna ready. Pick up prescription from CVS on the way."></textarea>
+      <div class="msg-meta" id="msg-last-updated"></div>
+      <div class="msg-btn-row">
+        <button class="btn btn-primary" style="flex:2" onclick="saveDailyMessage()">Save Message</button>
+        <button class="btn btn-small-ghost" style="flex:1" onclick="clearDailyMessage()">Clear</button>
+      </div>
+    </div>
+
     <div class="section-label">Alerts</div>
     <div id="alerts-list"><div class="empty">Loading alerts…</div></div>
 
@@ -164,6 +175,12 @@
   <!-- CARE LOG -->
   <div class="screen" id="screen-care">
     <div class="week-tabs" id="care-week-tabs"></div>
+
+    <div class="card">
+      <div class="card-title">Daily tasks given this week</div>
+      <div id="daily-tasks-summary"><div class="empty">Loading…</div></div>
+    </div>
+
     <div class="card"><div class="card-title">Checklist completion</div><div id="checklist-summary"></div></div>
     <div class="card"><div class="card-title">Mood this week</div><div id="mood-summary"><div class="empty">—</div></div></div>
     <div class="card"><div class="card-title">Concerns logged</div><div id="concerns-list"><div class="empty">None this week 👍</div></div></div>
@@ -221,6 +238,26 @@ const HOURLY     = 23;
 
 const COL = { date:0,caregiver:1,startTime:2,endTime:3,hours:4,lunch:5,shower:6,sheets:7,activity:8,medications:9,moodStart:10,moodEnd:11,arrivalNotes:12,concerns:13,supplies:14,familyNotes:15,summary:16,ciTs:17,coTs:18 };
 
+// Weekly task schedule — mirrors Chevy's app so the dashboard can show
+// what was assigned each day vs. what she actually completed.
+const DAILY_TASKS_SCHED = [
+  {text:'Open shades',tag:'daily'},{text:'Cook protein for today',tag:'daily'},
+  {text:'Wash dishes & wipe stove',tag:'daily'},{text:'Medications at 11:00 AM',tag:'med'},
+  {text:'Light lunch / fruit cup',tag:'daily'},{text:'Medications at 1:00 PM',tag:'med'},
+  {text:'Dish out & cover dinner',tag:'daily'},{text:'Take out garbage',tag:'daily'},
+];
+const DAY_TASKS_SCHED = {
+  1:[{text:'Shower day',tag:'today'},{text:'Change bedding / sheets',tag:'today'},{text:'Sweep & mop kitchen',tag:'today'},{text:'Vacuum bedroom',tag:'today'}],
+  2:[],
+  3:[{text:'Food shopping',tag:'today'},{text:'Clean bathroom',tag:'today'},{text:'Season & portion meat for freezer',tag:'today'}],
+  4:[{text:'Clean microwave',tag:'today'},{text:'Clean cabinet handles & stove',tag:'today'},{text:'Fold laundry',tag:'today'}],
+  5:[{text:'Hair wash day',tag:'today'},{text:'Vacuum all rooms',tag:'today'},{text:'Take out recycle',tag:'today'}],
+  0:[],6:[],
+};
+const DAY_NAMES_SHORT = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+let allTaskRowsByDate = {};   // { 'M/D/YYYY': {taskText:true,...} }
+let todaysMessage = '';
+
 // Weekly task definitions (same as Chevy's app)
 const DAILY_TASKS = [
   {text:'Open shades',tag:'daily'},{text:'Cook protein for today',tag:'daily'},
@@ -267,19 +304,35 @@ function showScreen(id){
 async function loadAllData(){
   showLoader('Loading shifts…');
   try{
-    const [shiftRows, taskRows] = await Promise.all([
+    const [shiftRows, taskRows, noteRows] = await Promise.all([
       fetchSheet(SHIFTLOG),
-      fetchSheet('DAILY_TASKS').catch(()=>[])
+      fetchSheet('DAILY_TASKS').catch(()=>[]),
+      fetchSheet('DAILY_NOTES').catch(()=>[])
     ]);
 
     allShifts = shiftRows.filter(r=>String(r[COL.caregiver]||'').trim().toLowerCase()==='chevy'&&r[COL.date]);
     weekList  = [...new Set(allShifts.map(r=>getWeekStart(r[COL.date])))].sort().reverse();
     selectedWeek = weekList[0]||'';
 
-    // Find today's task data
+    // Build date → task-completion map (used by Today progress AND Care Log summary)
+    allTaskRowsByDate = {};
+    taskRows.forEach(r=>{
+      const d = String(r[0]||'').trim();
+      if(!d) return;
+      try{ allTaskRowsByDate[d] = JSON.parse(String(r[2]||'{}')); }catch(e){ allTaskRowsByDate[d] = {}; }
+    });
     const today = todayStr();
-    const taskRow = taskRows.find(r=>String(r[0]||'').trim()===today);
-    taskDataToday = taskRow ? JSON.parse(String(taskRow[2]||'{}')) : {};
+    taskDataToday = allTaskRowsByDate[today] || {};
+
+    // Today's message from Jerome
+    const todayNote = noteRows.find(r=>String(r[0]||'').trim()===today);
+    todaysMessage = todayNote ? String(todayNote[1]||'') : '';
+    document.getElementById('daily-message').value = todaysMessage;
+    if(todayNote && todayNote[2]){
+      document.getElementById('msg-last-updated').textContent = 'Last updated ' + formatUpdatedTs(todayNote[2]);
+    } else {
+      document.getElementById('msg-last-updated').textContent = '';
+    }
 
     renderToday();
     renderTaskProgress();
@@ -287,12 +340,107 @@ async function loadAllData(){
     renderShifts(selectedWeek);
     renderCareWeekTabs();
     renderCareLog(selectedWeek);
+    renderDailyTasksSummary(selectedWeek);
     renderAlerts();
     hideLoader();
   }catch(err){
     hideLoader();
     toast('⚠️ Could not load data');
   }
+}
+
+function formatUpdatedTs(v){
+  const d = new Date(v);
+  if(isNaN(d)) return '';
+  return d.toLocaleDateString('en-US',{month:'short',day:'numeric'}) + ' at ' +
+         d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+}
+
+/* ── Daily message (Jerome → Chevy) ── */
+async function saveDailyMessage(){
+  const msg = document.getElementById('daily-message').value.trim();
+  if(!msg){ toast('Write a message first'); return; }
+  showLoader('Saving message…');
+  try{
+    await fetch(SCRIPT_URL, {
+      method:'POST', headers:{'Content-Type':'text/plain'},
+      body: JSON.stringify({ action:'set_note', date: todayStr(), message: msg })
+    });
+    todaysMessage = msg;
+    document.getElementById('msg-last-updated').textContent = 'Last updated just now';
+    hideLoader();
+    toast('✅ Message saved — Chevy will see it');
+  }catch(err){
+    hideLoader();
+    toast('⚠️ Could not save message');
+  }
+}
+
+async function clearDailyMessage(){
+  document.getElementById('daily-message').value = '';
+  showLoader('Clearing…');
+  try{
+    await fetch(SCRIPT_URL, {
+      method:'POST', headers:{'Content-Type':'text/plain'},
+      body: JSON.stringify({ action:'set_note', date: todayStr(), message: '' })
+    });
+    todaysMessage = '';
+    document.getElementById('msg-last-updated').textContent = '';
+    hideLoader();
+    toast('Message cleared');
+  }catch(err){
+    hideLoader();
+    toast('⚠️ Could not clear message');
+  }
+}
+
+/* ── Daily tasks given — weekly summary (Care Log) ── */
+function renderDailyTasksSummary(week){
+  const el = document.getElementById('daily-tasks-summary');
+  if(!week){ el.innerHTML = '<div class="empty">Select a week above</div>'; return; }
+
+  // week (selectedWeek) is the Saturday that starts the week
+  const weekStart = new Date(week);
+  if(isNaN(weekStart)){ el.innerHTML = '<div class="empty">—</div>'; return; }
+
+  let html = '';
+  for(let i=0;i<7;i++){
+    const d = new Date(weekStart);
+    d.setDate(d.getDate()+i);
+    const dateStr = (d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear();
+    const dayNum  = d.getDay();
+    const tasks   = [...DAILY_TASKS_SCHED, ...(DAY_TASKS_SCHED[dayNum]||[])];
+    const done    = allTaskRowsByDate[dateStr] || {};
+    const doneCount = tasks.filter(t=>done[t.text]).length;
+
+    // Skip days with zero assigned tasks (off days) rendered lightly
+    const isOffDay = tasks.length === 0;
+    const isFuture = d > new Date();
+
+    let countCls = 'none', countLbl = '—';
+    if(!isOffDay){
+      if(isFuture){ countLbl = 'Upcoming'; }
+      else if(doneCount === tasks.length && tasks.length>0){ countCls='good'; countLbl = doneCount+'/'+tasks.length+' done'; }
+      else if(doneCount === 0){ countCls='bad'; countLbl = '0/'+tasks.length+' done'; }
+      else { countCls='warn'; countLbl = doneCount+'/'+tasks.length+' done'; }
+    } else {
+      countLbl = 'Off day';
+    }
+
+    const taskChips = tasks.map(t=>
+      `<span class="ds-tag ${done[t.text]?'done':'pending'}">${done[t.text]?'✓ ':''}${t.text}</span>`
+    ).join('');
+
+    html += `<div class="daily-summary-row">
+      <div class="ds-header">
+        <div><span class="ds-day">${DAY_NAMES_SHORT[dayNum]}</span><span class="ds-date">${dateStr}</span></div>
+        <span class="ds-count ${countCls}">${countLbl}</span>
+      </div>
+      ${isOffDay ? '' : '<div class="ds-tasklist">'+taskChips+'</div>'}
+    </div>`;
+  }
+
+  el.innerHTML = html || '<div class="empty">No data for this week.</div>';
 }
 
 async function refreshTasks(){
@@ -417,7 +565,7 @@ function renderShifts(week){
 function renderCareWeekTabs(){
   document.getElementById('care-week-tabs').innerHTML=weekList.map(w=>`<div class="week-tab${w===selectedWeek?' active':''}" onclick="selectCareWeek('${w}')">${w}</div>`).join('');
 }
-function selectCareWeek(w){selectedWeek=w;renderCareWeekTabs();renderCareLog(w);renderWeekTabs();renderShifts(w);}
+function selectCareWeek(w){selectedWeek=w;renderCareWeekTabs();renderCareLog(w);renderDailyTasksSummary(w);renderWeekTabs();renderShifts(w);}
 function renderCareLog(week){
   const ws=allShifts.filter(r=>getWeekStart(r[COL.date])===week);
   const n=ws.length||1;
