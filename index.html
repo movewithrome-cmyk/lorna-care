@@ -260,8 +260,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setInterval(updateHeaderDate, 30000);
   buildTaskList();
   restoreState();
-  fetchDailyMessage();
-  setInterval(fetchDailyMessage, 90000); // check for new messages every 90s
+  fetchDailyMessage(); // loads once on app open
 });
 
 async function fetchDailyMessage() {
